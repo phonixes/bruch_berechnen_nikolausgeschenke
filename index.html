@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bruchteile berechnen: Nikolausgeschenke 🎁</title>
+<style>
+  /* Grunddesign und weihnachtliche Farben */
+  :root {
+    --rot: #a3231f;
+    --dunkelrot: #6f1512;
+    --gruen: #1d5c3a;
+    --gold: #d9a421;
+    --creme: #fff8e7;
+    --braun: #6b4226;
+    --grau: #9a9a9a;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Comic Sans MS", "Trebuchet MS", Verdana, sans-serif;
+    color: var(--braun);
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255, 255, 255, .55) 0 2px, transparent 3px),
+      radial-gradient(circle at 80% 25%, rgba(255, 255, 255, .45) 0 2px, transparent 3px),
+      linear-gradient(160deg, #fff8e7, #ffeccc 55%, #f7dfc0);
+    overflow-x: hidden;
+  }
+
+  /* Dezente Schneeflocken im Hintergrund */
+  .snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .snow span {
+    position: absolute;
+    top: -20px;
+    color: white;
+    text-shadow: 0 0 4px rgba(0, 0, 0, .12);
+    animation: snowfall linear infinite;
+    opacity: .8;
+  }
+
+  @keyframes snowfall {
+    from {
+      transform: translateY(-30px) rotate(0deg);
+    }
+    to {
+      transform: translateY(110vh) rotate(360deg);
+    }
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    color: var(--dunkelrot);
+    font-size: clamp(1.6rem, 4vw, 2.7rem);
+    margin: 8px 0;
+    text-shadow: 2px 2px 0 #ffffff;
+  }
+
+  .aufgabe {
+    background: rgba(255, 255, 255, .88);
+    border: 4px solid var(--gruen);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: 0 8px 0 rgba(29, 92, 58, .15);
+    font-size: clamp(1.05rem, 2.4vw, 1.35rem);
+    line-height: 1.6;
+  }
+
+  .fraction-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--rot);
+    color: white;
+    border: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 8px 16px;
+    font-weight: bold;
+    margin: 10px 0;
+  }
+
+  .fraction {
+    display: inline-grid;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .fraction span:first-child {
+    border-bottom: 3px solid currentColor;
+    padding: 0 6px;
+  }
+
+  .visual-area {
+    margin-top: 20px;
+    background: rgba(255, 255, 255, .82);
+    border: 4px dashed var(--gold);
+    border-radius: 26px;
+    padding: 20px;
+    min-height: 220px;
+  }
+
+  .visual-title {
+    text-align: center;
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    font-weight: bold;
+    color: var(--gruen);
+    margin-bottom: 14px;
+  }
+
+  /* 24 Schüler werden zunächst als Raster angezeigt */
+  .schueler-raster {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(52px, 1fr));
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .schueler {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: pop-in .45s ease both;
+  }
+
+  .schueler svg {
+    width: 48px;
+    height: 58px;
+  }
+
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(.4) translateY(15px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Gruppen: 6 Boxen mit je 4 Schülern */
+  .gruppen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+  }
+
+  .gruppe {
+    background: var(--creme);
+    border: 4px solid var(--gruen);
+    border-radius: 18px;
+    padding: 10px 6px 12px;
+    text-align: center;
+    transition: transform .45s ease, opacity .45s ease, background .45s ease, border-color .45s ease;
+    animation: group-in .5s ease both;
+  }
+
+  @keyframes group-in {
+    from {
+      opacity: 0;
+      transform: scale(.85);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .gruppe .gruppe-schueler {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    justify-items: center;
+  }
+
+  .gruppe-label {
+    margin-top: 6px;
+    font-size: .9rem;
+    font-weight: bold;
+    color: var(--gruen);
+  }
+
+  .gruppe.geschenk {
+    background: #ffe9e4;
+    border-color: var(--rot);
+    transform: scale(1.03);
+  }
+
+  .gruppe.geschenk .gruppe-label {
+    color: var(--dunkelrot);
+  }
+
+  .gruppe.ohne-geschenk {
+    opacity: .38;
+    filter: grayscale(.85);
+    transform: scale(.97);
+  }
+
+  .geschenk-icon {
+    font-size: 1.4rem;
+    margin-top: 4px;
+    display: block;
+  }
+
+  /* Rechenwege */
+  .rechnung {
+    margin-top: 18px;
+    text-align: center;
+  }
+
+  .rechnung-box {
+    display: inline-block;
+    background: white;
+    border: 4px solid var(--rot);
+    border-radius: 18px;
+    padding: 12px 20px;
+    font-size: clamp(1.3rem, 4vw, 2.1rem);
+    font-weight: bold;
+    color: var(--dunkelrot);
+    box-shadow: 0 6px 0 rgba(163, 35, 31, .18);
+    animation: show-up .5s ease both;
+  }
+
+  .erklaerung {
+    margin-top: 10px;
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    line-height: 1.5;
+    animation: show-up .5s ease both;
+  }
+
+  .loesung {
+    margin-top: 16px;
+    text-align: center;
+    background: var(--gruen);
+    color: white;
+    border: 5px solid var(--gold);
+    border-radius: 22px;
+    padding: 16px;
+    font-size: clamp(1.25rem, 3.5vw, 2rem);
+    font-weight: bold;
+    animation: show-up .6s ease both;
+  }
+
+  @keyframes show-up {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .steuerung {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-weight: bold;
+    color: white;
+    background: var(--rot);
+    border: 4px solid var(--gold);
+    border-radius: 16px;
+    padding: 14px 20px;
+    cursor: pointer;
+    min-height: 56px;
+    transition: transform .15s ease, background .2s ease;
+  }
+
+  button:hover:not(:disabled) {
+    background: var(--dunkelrot);
+    transform: translateY(-2px);
+  }
+
+  button:disabled {
+    background: var(--grau);
+    border-color: #d8d8d8;
+    cursor: not-allowed;
+  }
+
+  .zurueck {
+    background: var(--gruen);
+  }
+
+  .hinweis {
+    margin-top: 14px;
+    text-align: center;
+    font-weight: bold;
+    color: var(--dunkelrot);
+    min-height: 26px;
+  }
+
+  /* Konfetti am Ende */
+  .konfetti {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .konfetti span {
+    position: absolute;
+    width: 10px;
+    height: 14px;
+    border-radius: 3px;
+    animation: konfetti-fall 3.5s ease-in forwards;
+  }
+
+  @keyframes konfetti-fall {
+    from {
+      transform: translateY(-40px) rotate(0deg);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(105vh) rotate(720deg);
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .schueler-raster {
+      grid-template-columns: repeat(4, minmax(48px, 1fr));
+    }
+
+    .gruppe .gruppe-schueler {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .schueler-raster {
+      grid-template-columns: repeat(3, minmax(44px, 1fr));
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="schnee" aria-hidden="true"></div>
+<div class="konfetti" id="konfetti" aria-hidden="true"></div>
+
+<main>
+  <header>
+    <h1>Bruchteile berechnen: Nikolausgeschenke 🎁</h1>
+  </header>
+
+  <section class="aufgabe" aria-labelledby="aufgabe-titel">
+    <h2 id="aufgabe-titel">Unsere Aufgabe</h2>
+    <p>
+      In einer Klasse gibt es <strong>24 Schüler</strong>.<br>
+      <span class="fraction-box">
+        <span class="fraction"><span>5</span><span>6</span></span>
+        von 24 Schülern
+      </span>
+      haben ein Nikolausgeschenk bekommen.<br>
+      <strong>Wie viele Schüler haben ein Geschenk bekommen?</strong>
+    </p>
+    <p>
+      <strong>Nenner 6:</strong> Wir teilen in 6 gleiche Gruppen.<br>
+      <strong>Zähler 5:</strong> Wir nehmen 5 dieser Gruppen.
+    </p>
+  </section>
+
+  <section class="visual-area" aria-live="polite">
+    <p class="visual-title" id="visualTitel">24 Schüler insgesamt</p>
+    <div id="visualisierung" class="schueler-raster"></div>
+
+    <div class="rechnung" id="rechnung1" hidden>
+      <div class="rechnung-box">24 : 6 = 4</div>
+      <p class="erklaerung">
+        Wir teilen die 24 Schüler in 6 gleich große Gruppen.<br>
+        Jede Gruppe hat <strong>4 Schüler</strong>.
+      </p>
+    </div>
+
+    <div class="rechnung" id="rechnung2" hidden>
+      <div class="rechnung-box">4 · 5 = 20</div>
+      <p class="erklaerung">
+        <strong>5 Gruppen</strong> haben ein Geschenk bekommen.<br>
+        Jede Gruppe hat 4 Schüler.
+      </p>
+    </div>
+
+    <div class="rechnung" id="rechnung3" hidden>
+      <div class="rechnung-box">
+        <span class="fraction"><span>5</span><span>6</span></span>
+        von 24 = 20
+      </div>
+    </div>
+
+    <div class="loesung" id="loesung" hidden>
+      20 Schüler haben ein Nikolausgeschenk bekommen! 🎁
+    </div>
+  </section>
+
+  <p class="hinweis" id="hinweis"></p>
+
+  <div class="steuerung">
+    <button id="schritt1" type="button">Schritt 1: In 6 Gruppen teilen</button>
+    <button id="schritt2" type="button" disabled>Schritt 2: 5 Gruppen hervorheben</button>
+    <button id="reset" type="button" class="zurueck">Nochmal von vorn</button>
+  </div>
+</main>
+
+<script>
+  // Anzahl der Schüler, Gruppen und Geschenkgruppen
+  const ANZAHL_SCHUELER = 24;
+  const ANZAHL_GRUPPEN = 6;
+  const ANZAHL_GESCHENKGRUPPEN = 5;
+
+  const visualisierung = document.getElementById("visualisierung");
+  const visualTitel = document.getElementById("visualTitel");
+  const schritt1 = document.getElementById("schritt1");
+  const schritt2 = document.getElementById("schritt2");
+  const reset = document.getElementById("reset");
+  const rechnung1 = document.getElementById("rechnung1");
+  const rechnung2 = document.getElementById("rechnung2");
+  const rechnung3 = document.getElementById("rechnung3");
+  const loesung = document.getElementById("loesung");
+  const hinweis = document.getElementById("hinweis");
+  const konfettiBereich = document.getElementById("konfetti");
+
+  // Erzeugt ein einfaches, freundliches Schüler-Symbol als SVG
+  function erstelleSchueler() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 50 60");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Schüler");
+
+    svg.innerHTML = `
+      <circle cx="25" cy="20" r="13" fill="#f6c9a0" stroke="#6b4226" stroke-width="2"></circle>
+      <path d="M10 20 Q25 -2 40 20 L40 15 Q25 2 10 15 Z" fill="#a3231f"></path>
+      <circle cx="20" cy="20" r="1.8" fill="#41210f"></circle>
+      <circle cx="30" cy="20" r="1.8" fill="#41210f"></circle>
+      <path d="M21 26 Q25 29 29 26" fill="none" stroke="#41210f" stroke-width="2" stroke-linecap="round"></path>
+      <path d="M13 58 Q13 40 25 40 Q37 40 37 58 Z" fill="#1d5c3a" stroke="#14432a" stroke-width="2"></path>
+    `;
+
+    return svg;
+  }
+
+  // Erstellt die 24 einzelnen Schüler für den Start
+  function erstelleStartRaster() {
+    visualisierung.className = "schueler-raster";
+    visualisierung.innerHTML = "";
+    visualTitel.textContent = "24 Schüler insgesamt";
+
+    for (let i = 0; i < ANZAHL_SCHUELER; i++) {
+      const schueler = document.createElement("div");
+      schueler.className = "schueler";
+      schueler.style.animationDelay = `${i * 0.03}s`;
+      schueler.appendChild(erstelleSchueler());
+      visualisierung.appendChild(schueler);
+    }
+  }
+
+  // Teilt die 24 Schüler in 6 Gruppen mit je 4 Schülern
+  function teileInGruppen() {
+    visualisierung.className = "gruppen";
+    visualisierung.innerHTML = "";
+    visualTitel.textContent = "24 Schüler in 6 gleiche Gruppen teilen";
+
+    for (let gruppe = 0; gruppe < ANZAHL_GRUPPEN; gruppe++) {
+      const gruppenBox = document.createElement("div");
+      gruppenBox.className = "gruppe";
+      gruppenBox.style.animationDelay = `${gruppe * 0.12}s`;
+
+      const schuelerContainer = document.createElement("div");
+      schuelerContainer.className = "gruppe-schueler";
+
+      for (let i = 0; i < ANZAHL_SCHUELER / ANZAHL_GRUPPEN; i++) {
+        const schueler = document.createElement("div");
+        schueler.className = "schueler";
+        schueler.style.animationDelay = `${(gruppe * 0.12) + (i * 0.05)}s`;
+        schueler.appendChild(erstelleSchueler());
+        schuelerContainer.appendChild(schueler);
+      }
+
+      const label = document.createElement("p");
+      label.className = "gruppe-label";
+      label.textContent = `Gruppe ${gruppe + 1}: 4 Schüler`;
+
+      gruppenBox.appendChild(schuelerContainer);
+      gruppenBox.appendChild(label);
+      visualisierung.appendChild(gruppenBox);
+    }
+
+    rechnung1.hidden = false;
+    schritt1.disabled = true;
+    schritt2.disabled = false;
+    hinweis.textContent = "Jetzt markieren wir die 5 Gruppen mit einem Nikolausgeschenk.";
+  }
+
+  // Hebt 5 Gruppen hervor und blendet die sechste Gruppe aus
+  function hebeGeschenkgruppenHervor() {
+    const gruppen = visualisierung.querySelectorAll(".gruppe");
+
+    gruppen.forEach((gruppe, index) => {
+      if (index < ANZAHL_GESCHENKGRUPPEN) {
+        gruppe.classList.add("geschenk");
+
+        const geschenk = document.createElement("span");
+        geschenk.className = "geschenk-icon";
+        geschenk.textContent = "🎁";
+        gruppe.appendChild(geschenk);
+      } else {
+        gruppe.classList.add("ohne-geschenk");
+      }
+    });
+
+    visualTitel.textContent = "5 von 6 Gruppen haben ein Nikolausgeschenk";
+    rechnung2.hidden = false;
+    rechnung3.hidden = false;
+    loesung.hidden = false;
+    schritt2.disabled = true;
+    hinweis.textContent = "Super! Erst teilen wir durch 6, dann multiplizieren wir mit 5.";
+
+    zeigeKonfetti();
+  }
+
+  // Setzt die gesamte Übung zurück
+  function zuruecksetzen() {
+    rechnung1.hidden = true;
+    rechnung2.hidden = true;
+    rechnung3.hidden = true;
+    loesung.hidden = true;
+    hinweis.textContent = "";
+    schritt1.disabled = false;
+    schritt2.disabled = true;
+    konfettiBereich.innerHTML = "";
+    erstelleStartRaster();
+  }
+
+  // Kleine Konfetti-Animation als Abschluss
+  function zeigeKonfetti() {
+    konfettiBereich.innerHTML = "";
+    const farben = ["#a3231f", "#1d5c3a", "#d9a421", "#ffffff", "#6b4226"];
+
+    for (let i = 0; i < 45; i++) {
+      const stueck = document.createElement("span");
+      stueck.style.left = `${Math.random() * 100}%`;
+      stueck.style.background = farben[Math.floor(Math.random() * farben.length)];
+      stueck.style.animationDelay = `${Math.random() * 0.8}s`;
+      konfettiBereich.appendChild(stueck);
+    }
+  }
+
+  // Dezente Schneeflocken erzeugen
+  function erstelleSchnee() {
+    const schnee = document.getElementById("schnee");
+    const anzahl = 25;
+
+    for (let i = 0; i < anzahl; i++) {
+      const flocke = document.createElement("span");
+      flocke.textContent = "❄";
+      flocke.style.left = `${Math.random() * 100}%`;
+      flocke.style.fontSize = `${8 + Math.random() * 14}px`;
+      flocke.style.animationDuration = `${7 + Math.random() * 8}s`;
+      flocke.style.animationDelay = `${Math.random() * 8}s`;
+      schnee.appendChild(flocke);
+    }
+  }
+
+  schritt1.addEventListener("click", teileInGruppen);
+  schritt2.addEventListener("click", hebeGeschenkgruppenHervor);
+  reset.addEventListener("click", zuruecksetzen);
+
+  // Startzustand aufbauen
+  erstelleStartRaster();
+  erstelleSchnee();
+</script>
+
+</body>
+</html>
